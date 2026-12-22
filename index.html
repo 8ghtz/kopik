@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d14"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Копик</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d14;color:#f7fbff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mint:#72f1c8;--dim:#a1afc0;color-scheme:dark}
+main{width:min(100%,460px);min-height:100vh;min-height:100svh;margin:auto;padding:max(18px,env(safe-area-inset-top)) 23px max(19px,env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center;gap:16px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
+strong{font-size:23px;letter-spacing:-.7px}b{color:var(--mint)}
+button,.file{cursor:pointer;background:#19212d;color:inherit;font:inherit;font-weight:600;min-height:46px;padding:12px;border:0;border-radius:17px;transition:transform .15s;touch-action:manipulation}
+button:active,.file:active{transform:scale(.94)}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.round{border-radius:50%;width:44px;min-height:44px;padding:0}
+section{flex:1;display:grid;align-content:center;justify-items:center;gap:10px}
+#pet{width:clamp(140px,26svh,242px);aspect-ratio:1;mask-image:radial-gradient(ellipse,#000 61%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse,#000 61%,transparent 72%);object-fit:cover}
+#title{font-weight:550;font-size:19px;overflow-wrap:anywhere;max-width:100%}
+#amount{font-weight:700;letter-spacing:-.055em;font-size:clamp(40px,15vw,72px);line-height:1.1;white-space:nowrap}#amount small{font-size:.33em;color:var(--dim);letter-spacing:0}
+#today{color:var(--mint);font-size:14px}
+.track{background:#242d3a;height:9px;border-radius:15px;overflow:hidden;margin:12px 0 9px}
+#fill{height:100%;background:var(--mint);border-radius:inherit;transition:width .5s}
+small,footer,p,label,#status{color:var(--dim);font-size:14px;line-height:1.45}
+.actions button{flex:1;font-size:18px;padding:12px 2px}
+.primary{background:var(--mint);color:#08241c;font-size:17px;min-height:54px;width:100%}
+footer{margin-top:4px;min-height:42px;display:grid;align-items:center;text-wrap:balance}
+dialog{background:#111925;color:inherit;border:1px solid #293345;border-radius:26px;padding:21px;width:min(92vw,420px);max-height:85svh}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}
+h2{font-size:21px;margin:0}input{display:block;width:100%;font-size:18px;border:1px solid #354354;background:#090d14;color:white;padding:13px;border-radius:13px;margin:6px 0 14px}
+form{margin-top:16px}#entries .row{padding:9px 0;border-bottom:1px solid #283342}#entries button{font-size:13px;color:#ffb6ab}.file{display:block;color:white;text-align:center}.file input{position:absolute;width:1px;opacity:0}#prefs button,.file{width:100%;margin-bottom:9px}
+#note{position:fixed;bottom:12vh;left:50%;transform:translateX(-50%);background:#f7fbff;color:#101927;border-radius:16px;padding:14px;width:max-content;max-width:90vw;text-align:center}
+@media(max-height:710px){main{gap:10px}#pet{width:132px}section{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#visibleGoal{appearance:none;-webkit-appearance:none;width:52px;height:31px;background:#485263;margin:0;padding:3px;border:none;border-radius:20px;cursor:pointer}
+#visibleGoal:checked{background:var(--mint)}
+#visibleGoal:before{content:"";display:block;width:25px;height:25px;background:white;border-radius:50%;transition:transform .2s}
+#visibleGoal:checked:before{transform:translateX(21px)}
+</style></head>
+<body><main>
+<header><strong>Копик<b>.</b></strong><div class="row">
+<button class="round" id="historyBtn" aria-label="История"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg></button>
+<button class="round" id="edit" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div></header>
+<section><img id="pet" src="icon.png" alt="Копик обнимает монету"><div id="title"></div>
+<div id="amount"><span id="sum">0,00</span> <small>BYN</small></div>
+<div id="today" aria-live="polite"></div></section>
+<div id="progress"><div class="row"><small id="target"></small><b id="percent"></b></div>
+<div class="track"><div id="fill"></div></div><small id="remaining"></small></div>
+<div class="actions"><button data-v="5">+5</button><button data-v="10">+10</button><button data-v="20">+20</button><button id="other" aria-label="Своя сумма">•••</button></div>
+<button class="primary" id="add">Записать сумму</button>
+<footer id="motto"></footer></main>
+<dialog id="entry"><div class="row"><h2>Сколько отложено?</h2><button class="round" aria-label="Закрыть">✕</button></div>
+<form id="record"><label>Сумма в BYN<input required inputmode="decimal" id="value" placeholder="0,00" maxlength="10"></label><p>Запиши только то, что уже отложил. Копик не переводит деньги.</p><button class="primary">Записать</button></form></dialog>
+<dialog id="prefs"><div class="row"><h2>Моя цель</h2><button class="round" style="width:44px" aria-label="Закрыть">✕</button></div>
+<form id="settings"><label class="row" style="color:white;font-size:17px;margin-bottom:20px">Показывать цель<input type="checkbox" id="visibleGoal" role="switch" checked></label><div id="details"><label>На что коплю<input required maxlength="35" id="goal"></label><label>Нужно собрать, BYN<input required inputmode="decimal" id="limit"></label><label>План на день, BYN<input required inputmode="decimal" id="daily"></label></div><button class="primary">Сохранить</button></form>
+<p>Записи хранятся в этом браузере на устройстве. Перед очисткой данных сохрани копию.</p>
+<button id="backup">Скачать копию</button><label class="file">Загрузить копию<input type="file" id="restore" accept=".json,application/json"></label><small id="status">Нужен интернет для первой загрузки</small></dialog>
+<dialog id="log"><div class="row"><h2>История</h2><button class="round" aria-label="Закрыть">✕</button></div><div id="entries"></div></dialog>
+<div id="note" role="status" hidden></div><script src="app.js"></script></body></html>
